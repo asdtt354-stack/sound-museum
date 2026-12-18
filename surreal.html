@@ -71,6 +71,7 @@ header p{margin:6px 0 16px;opacity:.9}
 <button id="play" class="main" aria-pressed="false">음악 켜기</button>
 <label>우리 노래 넣기<input type="file" id="file" accept="audio/*"></label>
 <button id="tour">차례대로 모두 듣기</button>
+<button id="stopAll">■ 멈추기</button>
 <span id="songName">지금은 임시 음악이에요. 학생 노래 파일을 넣으면 그 노래에 맞춰 움직여요.</span>
 </div>
 
@@ -195,6 +196,9 @@ async function getSong(){try{const db=await idb();return await new Promise(r=>{c
 async function putSong(name,blob){try{const db=await idb();db.transaction('songs','readwrite').objectStore('songs').put({name,blob},SID)}catch(e){}}
 getSong().then(s=>{if(s){saved=s;$('songName').textContent='저장된 음악: '+s.name+' · 음악 켜기를 누르면 재생돼요'}});
 async function loadSaved(){if(userBuf||!saved||!ac)return;try{userBuf=await ac.decodeAudioData(await saved.blob.arrayBuffer());$('songName').textContent='지금 음악: '+saved.name}catch(e){saved=null}}
+const VO={"girl": ["나는 바이올린을 켜는 꿈을 자주 꿔. 건반 계단을 한 칸 오르면 도, 또 한 칸 오르면 레!", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/055bfc02-fd91-4600-8c26-eb50dfb4d7ee.mp3"], "violin": ["나는 바이올린이야. 사람 목소리처럼 떨림이 있어서 마음을 잘 전해.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/33aa3b42-5404-45f4-b6b5-49e60d17828a.mp3"], "door": ["꿈에서는 문도 구름 위에 떠. 나를 열면 어떤 음악이 들릴까?", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/41677ecf-9d30-4457-94c0-467097b8a7ee.mp3"], "stairs": ["나를 직접 눌러 봐! 아래부터 도, 레, 미. 올라갈수록 음이 높아져.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/719c84ae-23a4-455d-ba5c-ccddc60df1c1.mp3"], "notes": ["우리는 새처럼 날아다니는 음표야. 노래가 시작되면 문에서 날아 나와.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/e7a2a852-5276-49ef-be0d-a6ebbe36206a.mp3"], "tree": ["바이올린이 자라는 나무, 이상하지? 어울리지 않는 것의 만남이 초현실주의야.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/aa34d010-4493-49a4-b0cf-329e443f2359.mp3"], "art": ["초현실주의는 꿈과 상상을 그렸어요. 달리와 마그리트가 대표 화가이고, 함께 들을 음악은 사티의 짐노페디예요.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/f20b7de6-437e-40d0-bed0-605f58290e05.mp3"]};S.forEach(s=>{const v=VO[s.id];if(v){s.t=v[0];s.au=v[1]}});
+const VA=new Audio();VA.preload='auto';
+function playVoice(s,fin,fallback){try{if(syn)syn.cancel()}catch(e){}let done=false;const bad=()=>{if(done)return;done=true;fallback()};VA.onloadedmetadata=()=>{if(isFinite(VA.duration))talkUntil=performance.now()+VA.duration*1000+200};VA.onended=()=>{if(done)return;done=true;talkUntil=0;fin()};VA.onerror=bad;talkId=s.id;talkUntil=performance.now()+15000;VA.src=s.au;try{const p=VA.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else{bar=0;synthBar();synthTimer=setInterval(synthBar,2100)}
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
@@ -234,7 +238,7 @@ function loop(now){
   g.globalAlpha=Math.min(1,(1-a)*1.5);g.fillStyle='#2b2a2e';g.font=`${Math.round(30*k)}px serif`;g.fillText(b.ch,b.x*k,b.y*k);g.globalAlpha=1}
  /* 말하는 친구 빛 */
  const talking=talkId&&now<talkUntil;
- if(talking&&talkId!=='girl'){const s=S.find(x=>x.id===talkId);glowAt((s.x+s.w/2)*13.6,(s.y+s.h/2)*7.65,Math.max(s.w,s.h)*8,'rgba(255,245,215,A)',.3+.35*Math.abs(Math.sin(now/110))*Math.random())}
+ if(talking&&talkId!=='girl'){const s=S.find(x=>x.id===talkId);if(s)glowAt((s.x+s.w/2)*13.6,(s.y+s.h/2)*7.65,Math.max(s.w,s.h)*8,'rgba(255,245,215,A)',.3+.35*Math.abs(Math.sin(now/110))*Math.random())}
  /* 입과 눈 */
  const tgt=talking&&talkId==='girl'?(Math.random()<.35?.2+Math.random()*.8:openV):0;openV+=(tgt-openV)*.5;
  MO.setAttribute('ry',(openV*3.6).toFixed(2));LIP.setAttribute('ry',(1.6+openV*3).toFixed(2));LIP.setAttribute('opacity',openV>.05?.9:0);
@@ -248,14 +252,14 @@ const syn='speechSynthesis' in window?window.speechSynthesis:null;let voice=null
 function pick(){if(!syn)return;voice=syn.getVoices().find(v=>/^ko/i.test(v.lang))||null}
 if(syn){pick();syn.onvoiceschanged=pick}
 const heard=new Set();let cur=null,tourOn=false;
-function show(s,next){
+function show(s,next){if(s.art&&VO.art&&!s.noau)s=Object.assign({},s,{id:'__art',t:VO.art[0],au:VO.art[1]});
  cur=s.id;document.querySelectorAll('.spot').forEach(b=>b.classList.toggle('on',b.id==='s-'+s.id));
  $('who').textContent=s.name;$('say').textContent=s.t;
  const bb=$('bubble');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');
  if(!s.art){$('cTitle').textContent=s.name+'에게 응원 보내기';heard.add(s.id);$('s-'+s.id).classList.add('heard');const d=$('d-'+s.id);d.classList.add('ok');d.textContent='✓';
   if(heard.size===S.length){$('mCode').hidden=false;$('mText').textContent='모든 이야기를 들었어요! 이 스테이션의 암호예요. 미션지에 적어 두세요.'}}
  const est=s.t.length*125;talkId=s.id;talkUntil=performance.now()+est;
- const fin=()=>{talkUntil=0;if(next)setTimeout(()=>{if(cur===s.id&&tourOn)next()},1200)};
+ const fin=()=>{talkUntil=0;if(next)setTimeout(()=>{if(cur===s.id&&tourOn)next()},1200)};if(s.au&&!s.noau){playVoice(s,fin,()=>show(Object.assign({},s,{au:null,noau:1}),next));return}
  if(syn){try{syn.cancel();const u=new SpeechSynthesisUtterance(s.t);u.lang='ko-KR';if(voice)u.voice=voice;u.pitch=s.pitch;u.rate=1;let f=false,st=false;const end=()=>{if(!f){f=true;fin()}};
   u.onstart=()=>{st=true;talkId=s.id;talkUntil=performance.now()+est+4000};u.onend=end;u.onerror=()=>{if(st)end();else{talkId=s.id;talkUntil=performance.now()+est;setTimeout(end,est)}};
   syn.speak(u);setTimeout(()=>{if(!syn.speaking&&!f&&!st){talkId=s.id;talkUntil=performance.now()+est;setTimeout(end,est)}},1500);return}catch(e){}}
@@ -265,6 +269,7 @@ frame.addEventListener('pointerdown',e=>{if(e.target.closest('.spot'))return;con
  let bi=-1,bd=1e9;PATH.forEach(([px,py],i)=>{const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;bi=i}});
  if(bd<75){piano(SCALE[bi]);taps.push({i:bi,t:performance.now()})}});
 frame.addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b)return;tourOn=false;ctx();show(S.find(x=>'s-'+x.id===b.id))});
+$('stopAll').addEventListener('click',()=>{try{VA.pause()}catch(e){}tourOn=false;stop();try{if(syn)syn.cancel()}catch(e){}talkUntil=0;document.querySelectorAll('.spot.on').forEach(b=>b.classList.remove('on'))});
 $('tour').addEventListener('click',()=>{tourOn=true;ctx();let i=0;const step=()=>{if(!tourOn||i>=S.length){tourOn=false;return}show(S[i++],step)};step()});
 
 /* 미술 이야기 */

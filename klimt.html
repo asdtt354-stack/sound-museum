@@ -68,6 +68,7 @@ header p{margin:6px 0 16px;opacity:.9}
 <button id="play" class="main" aria-pressed="false">음악 켜기</button>
 <label>우리 노래 넣기<input type="file" id="file" accept="audio/*"></label>
 <button id="tour">차례대로 모두 듣기</button>
+<button id="stopAll">■ 멈추기</button>
 <span id="songName">지금은 임시 음악이에요. 학생 노래 파일을 넣으면 그 노래에 맞춰 움직여요.</span>
 </div>
 
@@ -168,6 +169,9 @@ async function getSong(){try{const db=await idb();return await new Promise(r=>{c
 async function putSong(name,blob){try{const db=await idb();db.transaction('songs','readwrite').objectStore('songs').put({name,blob},SID)}catch(e){}}
 getSong().then(s=>{if(s){saved=s;$('songName').textContent='저장된 음악: '+s.name+' · 음악 켜기를 누르면 재생돼요'}});
 async function loadSaved(){if(userBuf||!saved||!ac)return;try{userBuf=await ac.decodeAudioData(await saved.blob.arrayBuffer());$('songName').textContent='지금 음악: '+saved.name}catch(e){saved=null}}
+const VO={"boy": ["우리는 단짝 친구야! 힘들 때 같이 노래하면 금방 웃게 돼. 우정은 이 금빛 나무처럼 함께 자라.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/2684e5b0-f614-49fa-8735-fc81b5edf1c7.mp3"], "friend": ["나는 키 큰 친구. 우리는 화음 같은 사이야. 서로 다른 음이 만나야 더 아름답거든.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/a0a88dbf-3866-4442-8258-40d69bfc7a2b.mp3"], "tree": ["나는 생명의 나무야. 내 가지는 끝없이 소용돌이치며 뻗어 나가.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/83ef32ee-c24e-43b2-8200-558226d9c3b0.mp3"], "spiral": ["그림을 눌러 봐! 위로 갈수록 높은 종소리가 나.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/02a444d5-4045-43b6-b409-8b44261ca356.mp3"], "flower": ["나는 작은 색 조각을 이어 붙인 모자이크 꽃이야. 노래도 음이 모여 완성되지.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/ef2ef93a-5882-41e9-9505-99b80aedc942.mp3"], "gold": ["클림트는 베토벤 9번 교향곡을 주제로 베토벤 프리즈라는 벽화를 그렸어.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/f28b113f-e9be-4630-bf84-410c4e60fff5.mp3"], "art": ["빈 분리파는 금박과 장식 무늬로 그림과 공예를 이었어요. 클림트와 실레가 대표 화가이고, 같은 시대 빈의 음악가는 말러예요.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/ad521608-23d1-4b69-903b-9b6272a634c5.mp3"]};S.forEach(s=>{const v=VO[s.id];if(v){s.t=v[0];s.au=v[1]}});
+const VA=new Audio();VA.preload='auto';
+function playVoice(s,fin,fallback){try{if(syn)syn.cancel()}catch(e){}let done=false;const bad=()=>{if(done)return;done=true;fallback()};VA.onloadedmetadata=()=>{if(isFinite(VA.duration))talkUntil=performance.now()+VA.duration*1000+200};VA.onended=()=>{if(done)return;done=true;talkUntil=0;fin()};VA.onerror=bad;talkId=s.id;talkUntil=performance.now()+15000;VA.src=s.au;try{const p=VA.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else{bar=0;synthBar();synthTimer=setInterval(synthBar,BARMS)}
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
@@ -213,19 +217,20 @@ const syn='speechSynthesis' in window?window.speechSynthesis:null;let voice=null
 function pick(){if(!syn)return;voice=syn.getVoices().find(v=>/^ko/i.test(v.lang))||null}
 if(syn){pick();syn.onvoiceschanged=pick}
 const heard=new Set();let cur=null,tourOn=false;
-function show(s,next){
+function show(s,next){if(s.art&&VO.art&&!s.noau)s=Object.assign({},s,{id:'__art',t:VO.art[0],au:VO.art[1]});
  cur=s.id;document.querySelectorAll('.spot').forEach(b=>b.classList.toggle('on',b.id==='s-'+s.id));
  $('who').textContent=s.name;$('say').textContent=s.t;
  const bb=$('bubble');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');
  if(!s.art){$('cTitle').textContent=s.name+'에게 응원 보내기';heard.add(s.id);$('s-'+s.id).classList.add('heard');const d=$('d-'+s.id);d.classList.add('ok');d.textContent='✓';
   if(heard.size===S.length){$('mCode').hidden=false;$('mText').textContent='모든 이야기를 들었어요! 이 스테이션의 암호예요. 미션지에 적어 두세요.'}}
  const est=s.t.length*125;talkId=s.id;talkUntil=performance.now()+est;
- const fin=()=>{talkUntil=0;if(next)setTimeout(()=>{if(cur===s.id&&tourOn)next()},1200)};
+ const fin=()=>{talkUntil=0;if(next)setTimeout(()=>{if(cur===s.id&&tourOn)next()},1200)};if(s.au&&!s.noau){playVoice(s,fin,()=>show(Object.assign({},s,{au:null,noau:1}),next));return}
  if(syn){try{syn.cancel();const u=new SpeechSynthesisUtterance(s.t);u.lang='ko-KR';if(voice)u.voice=voice;u.pitch=s.pitch||1;u.rate=1;let f=false,st=false;const end=()=>{if(!f){f=true;fin()}};
   u.onstart=()=>{st=true;talkId=s.id;talkUntil=performance.now()+est+4000};u.onend=end;u.onerror=()=>{if(st)end();else{talkId=s.id;talkUntil=performance.now()+est;setTimeout(end,est)}};
   syn.speak(u);setTimeout(()=>{if(!syn.speaking&&!f&&!st){talkId=s.id;talkUntil=performance.now()+est;setTimeout(end,est)}},1500);return}catch(e){}}
  setTimeout(fin,est)}
 frame.addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b)return;tourOn=false;ctx();show(S.find(x=>'s-'+x.id===b.id))});
+$('stopAll').addEventListener('click',()=>{try{VA.pause()}catch(e){}tourOn=false;stop();try{if(syn)syn.cancel()}catch(e){}talkUntil=0;document.querySelectorAll('.spot.on').forEach(b=>b.classList.remove('on'))});
 $('tour').addEventListener('click',()=>{tourOn=true;ctx();let i=0;const step=()=>{if(!tourOn||i>=S.length){tourOn=false;return}show(S[i++],step)};step()});
 
 const P=[{"n": "구스타프 클림트", "d": "1862–1918 · 오스트리아", "w": "「키스」, 「생명의 나무」", "me": 1}, {"n": "에곤 실레", "d": "1890–1918 · 오스트리아", "w": "자화상"}, {"n": "콜로만 모저", "d": "1868–1918 · 오스트리아", "w": "포스터와 디자인"}, {"n": "요제프 호프만", "d": "1870–1956 · 오스트리아", "w": "건축, 빈 공방"}];

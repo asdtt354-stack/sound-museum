@@ -66,6 +66,7 @@ header p{margin:6px 0 16px;opacity:.88}
 <button id="play" class="main" aria-pressed="false">음악 켜기</button>
 <label>우리 노래 넣기<input type="file" id="file" accept="audio/*"></label>
 <button id="tour">차례대로 모두 듣기</button>
+<button id="stopAll">■ 멈추기</button>
 <span id="songName">지금은 임시 음악이에요. 학생 노래 파일을 넣으면 그 노래에 맞춰 움직여요.</span>
 </div>
 
@@ -183,6 +184,9 @@ async function getSong(){try{const db=await idb();return await new Promise(r=>{c
 async function putSong(name,blob){try{const db=await idb();db.transaction('songs','readwrite').objectStore('songs').put({name,blob},SID)}catch(e){}}
 getSong().then(s=>{if(s){saved=s;$('songName').textContent='저장된 음악: '+s.name+' · 음악 켜기를 누르면 재생돼요'}});
 async function loadSaved(){if(userBuf||!saved||!ac)return;try{userBuf=await ac.decodeAudioData(await saved.blob.arrayBuffer());$('songName').textContent='지금 음악: '+saved.name}catch(e){saved=null}}
+const VO={"boy": ["나는 매일 밤 이 언덕에 올라와 별을 봐. 아직 꿈이 뭔지 모르겠지만, 별을 보고 있으면 언젠가 찾을 것 같아.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/b7c080ab-30f6-4463-b75a-d852305a409e.mp3"], "moon": ["나는 노래의 조명이야. 소리가 커지면 나도 더 환하게 빛나.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/a2fa199d-3fdc-4cf4-a388-b5e9c24807f1.mp3"], "star": ["우리는 박자에 맞춰 반짝여. 몇 박자인지 세어 볼래?", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/b6c4636f-6d57-4f7b-ad67-004e5a202214.mp3"], "swirl": ["나는 바람이 그린 멜로디야. 노래의 선율과 내 모양이 닮았지?", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/ebe10d1d-e160-4773-abda-044c8cde5816.mp3"], "school": ["밤에도 불이 켜진 우리 학교야. 노래가 커지면 창문에 불이 하나씩 켜져.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/a27bc902-8e0c-48be-bb4a-1d7358f53de9.mp3"], "village": ["마을에 불빛이 켜지면, 동네 사람들도 이 노래를 함께 듣는 것 같아.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/54444512-f4b6-4af8-8869-463935ad5846.mp3"], "art": ["후기 인상주의는 감정을 색과 붓질에 담았어요. 고흐, 고갱, 세잔, 쇠라가 대표 화가예요.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/74e624d7-f80e-43c8-9ed0-e0fbf8f98783.mp3"]};S.forEach(s=>{const v=VO[s.id];if(v){s.t=v[0];s.au=v[1]}});
+const VA=new Audio();VA.preload='auto';
+function playVoice(s,fin,fallback){try{if(syn)syn.cancel()}catch(e){}let done=false;const bad=()=>{if(done)return;done=true;fallback()};VA.onloadedmetadata=()=>{if(isFinite(VA.duration))talkUntil=performance.now()+VA.duration*1000+200};VA.onended=()=>{if(done)return;done=true;talkUntil=0;fin()};VA.onerror=bad;talkId=s.id;talkUntil=performance.now()+15000;VA.src=s.au;try{const p=VA.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else startSynth();
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
@@ -208,7 +212,7 @@ function loop(now){
  WIN.forEach(([x,y,r])=>{if(r<ch||!playing&&r<.35)glowAt(x,y,16,'rgba(255,200,90,A)',.7)});
  VIL.forEach(([x,y,r],i)=>glowAt(x,y,12+bass*10,'rgba(255,180,80,A)',.25+.25*Math.sin(tw*2+i)+bass*.6));
  const talking=talkId&&now<talkUntil;
- if(talking&&talkId!=='boy'){const s=S.find(x=>x.id===talkId),k=.35+.35*Math.abs(Math.sin(now/110))*Math.random();glowAt((s.x+s.w/2)*10.24,(s.y+s.h/2)*5.76,Math.max(s.w,s.h)*6,'rgba(255,235,160,A)',k)}
+ if(talking&&talkId!=='boy'){const s=S.find(x=>x.id===talkId),k=.35+.35*Math.abs(Math.sin(now/110))*Math.random();if(s)glowAt((s.x+s.w/2)*10.24,(s.y+s.h/2)*5.76,Math.max(s.w,s.h)*6,'rgba(255,235,160,A)',k)}
  const tgt=talking&&talkId==='boy'?(Math.random()<.35?.2+Math.random()*.8:openV):0;openV+=(tgt-openV)*.5;
  MO.setAttribute('ry',(openV*4.5).toFixed(2));LIP.setAttribute('ry',(1.6+openV*3.5).toFixed(2));
  if(now>nextBlink){blinkAt=now;nextBlink=now+2500+Math.random()*3000}
@@ -221,7 +225,7 @@ const syn='speechSynthesis' in window?window.speechSynthesis:null;let voice=null
 function pick(){if(!syn)return;voice=syn.getVoices().find(v=>/^ko/i.test(v.lang))||null}
 if(syn){pick();syn.onvoiceschanged=pick}
 const heard=new Set();let cur=null,tourOn=false;
-function show(s,next){
+function show(s,next){if(s.art&&VO.art&&!s.noau)s=Object.assign({},s,{id:'__art',t:VO.art[0],au:VO.art[1]});
  cur=s.id;document.querySelectorAll('.spot').forEach(b=>b.classList.toggle('on',b.id==='s-'+s.id));
  $('who').textContent=s.name;$('say').textContent=s.t;
  const bb=$('bubble');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');
@@ -229,10 +233,11 @@ function show(s,next){
  if(!s.art){heard.add(s.id);$('s-'+s.id).classList.add('heard');const d=$('d-'+s.id);d.classList.add('ok');d.textContent='✓';
  if(heard.size===S.length){$('mCode').hidden=false;$('mText').textContent='모든 이야기를 들었어요! 이 스테이션의 암호예요. 미션지에 적어 두세요.'}}
  const est=s.t.length*125;talkId=s.id;talkUntil=performance.now()+est;
- const fin=()=>{talkUntil=0;if(next)setTimeout(()=>{if(cur===s.id&&tourOn)next()},1200)};
+ const fin=()=>{talkUntil=0;if(next)setTimeout(()=>{if(cur===s.id&&tourOn)next()},1200)};if(s.au&&!s.noau){playVoice(s,fin,()=>show(Object.assign({},s,{au:null,noau:1}),next));return}
  if(syn){try{syn.cancel();const u=new SpeechSynthesisUtterance(s.t);u.lang='ko-KR';if(voice)u.voice=voice;u.pitch=s.pitch;u.rate=1;let f=false;const end=()=>{if(!f){f=true;fin()}};let st=false;u.onstart=()=>{st=true;talkId=s.id;talkUntil=performance.now()+est+4000};u.onend=end;u.onerror=()=>{if(st)end();else{talkId=s.id;talkUntil=performance.now()+est;setTimeout(end,est)}};syn.speak(u);setTimeout(()=>{if(!syn.speaking&&!f&&!st){talkId=s.id;talkUntil=performance.now()+est;setTimeout(end,est)}},1500);return}catch(e){}}
  setTimeout(fin,s.t.length*120)}
 frame.addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b)return;tourOn=false;ctx();show(S.find(x=>'s-'+x.id===b.id))});
+$('stopAll').addEventListener('click',()=>{try{VA.pause()}catch(e){}tourOn=false;stop();try{if(syn)syn.cancel()}catch(e){}talkUntil=0;document.querySelectorAll('.spot.on').forEach(b=>b.classList.remove('on'))});
 $('tour').addEventListener('click',()=>{tourOn=true;ctx();let i=0;const step=()=>{if(!tourOn||i>=S.length){tourOn=false;return}show(S[i++],step)};step()});
 
 /* 미술 이야기 */
