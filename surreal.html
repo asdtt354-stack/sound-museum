@@ -89,6 +89,40 @@ header p{margin:6px 0 16px;opacity:.9}
 <p class="tag">이야기 문장은 시안용 예시예요. 곡이 정해지면 그 노래와 학생 감상에 맞춰 바꿔요.</p>
 
 <style>
+.lab{margin-top:18px;border-radius:12px;padding:16px;background:#ffffff10;border:2px solid #ffffff30}
+.lab h2{font:400 clamp(22px,5vw,30px)/1.15 "Black Han Sans",sans-serif;margin:0 0 6px;color:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))))}
+.lab .tg{display:inline-block;font-size:13px;padding:2px 10px;border-radius:12px;background:#ffffff1f;margin-bottom:6px}
+.lab>p{margin:0 0 12px}
+.lab .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.lab .row b{min-width:5.5em;font-size:15px}
+.lab button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;border:2px solid #ffffff55;background:#00000033;color:inherit;cursor:pointer;font:inherit;font-size:16px}
+.lab button.on,.lab button:active{background:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))));color:#111;border-color:transparent}
+.lab button:disabled{opacity:.3}
+.lab button.big{padding:10px 22px}
+.lab .out{min-height:1.6em;font-size:16px;margin:6px 0;letter-spacing:.04em}
+.lab .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:8px 0;max-width:560px}
+.lab .grid i{aspect-ratio:1;border-radius:50%;background:#ffffff14;cursor:pointer;display:block}
+.lab .grid i.on{background:var(--c)}
+.lab .grid i.now{outline:2px solid #fff}
+.lab .beats{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.lab .beats span{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff66;display:grid;place-items:center;font-size:13px}
+.lab .beats span.acc{border-width:4px}
+.lab .beats span.now{background:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))));color:#111}
+.lab .beats .gap{width:10px;border:0}
+.lq{margin-top:14px;padding-top:12px;border-top:1px dashed #ffffff40}
+.lq p{margin:0 0 8px}
+.lq .lqa{margin-top:8px;padding:10px 12px;border-radius:10px;background:#00000040}
+</style>
+<section class="lab" id="lab">
+<span class="tg">음악 실험실</span>
+<h2>짐노페디 위에 꿈 얹기</h2>
+<p>사티의 「짐노페디」는 두 화음이 천천히 번갈아 흔들리는 반주 위에 선율이 떠다녀요. 반주를 켜고 아래 건반으로 내 선율을 얹어 보세요. 엉뚱한 소리를 섞으면 초현실주의 음악이 돼요.</p>
+<div class="row"><button class="big" id="gyP">반주 켜기</button></div>
+<div class="row" id="gyK"></div>
+<div class="row"><b>엉뚱한 소리</b><button id="sxD">문 삐걱</button><button id="sxW">파도</button><button id="sxB">새소리</button><button id="sxC">시계 똑딱</button></div>
+<div class="lq"><p><b>감상 질문</b> 짐노페디 반주에 파도 소리를 섞으면 어떤가요?</p><div class="row"><button type="button" class="lqo">잘 어울려요</button><button type="button" class="lqo">이상해요</button><button type="button" class="lqo">이상한데 재밌어요</button></div><p class="lqa" hidden>어울리지 않는 것을 만나게 해서 새로운 느낌을 만드는 것, 그게 바로 초현실주의예요.</p></div></section>
+
+<style>
 .art{margin-top:18px;background:var(--card);border-radius:10px;padding:16px}
 .art h2{font:400 clamp(24px,5vw,32px)/1.15 "Black Han Sans",sans-serif;color:var(--gold);margin:0 0 6px}
 .keys{list-style:none;margin:4px 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -199,6 +233,31 @@ async function loadSaved(){if(userBuf||!saved||!ac)return;try{userBuf=await ac.d
 const VO={"girl": ["나는 바이올린을 켜는 꿈을 자주 꿔. 건반 계단을 한 칸 오르면 도, 또 한 칸 오르면 레!", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/055bfc02-fd91-4600-8c26-eb50dfb4d7ee.mp3"], "violin": ["나는 바이올린이야. 사람 목소리처럼 떨림이 있어서 마음을 잘 전해.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/33aa3b42-5404-45f4-b6b5-49e60d17828a.mp3"], "door": ["꿈에서는 문도 구름 위에 떠. 나를 열면 어떤 음악이 들릴까?", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/41677ecf-9d30-4457-94c0-467097b8a7ee.mp3"], "stairs": ["나를 직접 눌러 봐! 아래부터 도, 레, 미. 올라갈수록 음이 높아져.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/719c84ae-23a4-455d-ba5c-ccddc60df1c1.mp3"], "notes": ["우리는 새처럼 날아다니는 음표야. 노래가 시작되면 문에서 날아 나와.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/e7a2a852-5276-49ef-be0d-a6ebbe36206a.mp3"], "tree": ["바이올린이 자라는 나무, 이상하지? 어울리지 않는 것의 만남이 초현실주의야.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/aa34d010-4493-49a4-b0cf-329e443f2359.mp3"], "art": ["초현실주의는 꿈과 상상을 그렸어요. 달리와 마그리트가 대표 화가이고, 함께 들을 음악은 사티의 짐노페디예요.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/f20b7de6-437e-40d0-bed0-605f58290e05.mp3"]};S.forEach(s=>{const v=VO[s.id];if(v){s.t=v[0];s.au=v[1]}});
 const VA=new Audio();VA.preload='auto';
 function playVoice(s,fin,fallback){try{if(syn)syn.cancel()}catch(e){}let done=false;const bad=()=>{if(done)return;done=true;fallback()};VA.onloadedmetadata=()=>{if(isFinite(VA.duration))talkUntil=performance.now()+VA.duration*1000+200};VA.onended=()=>{if(done)return;done=true;talkUntil=0;fin()};VA.onerror=bad;talkId=s.id;talkUntil=performance.now()+15000;VA.src=s.au;try{const p=VA.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
+
+const LQ=s=>document.querySelector(s),LQA=s=>[...document.querySelectorAll(s)];
+function LN(n){return 440*2**((n-69)/12)}
+function LT(f,t,d,v,type,lp,vib){if(!ctx())return;const o=ac.createOscillator(),g2=ac.createGain();o.type=type||'triangle';o.frequency.value=f;let nd=o;
+ if(lp){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;o.connect(l);nd=l}
+ const T=ac.currentTime+t;if(vib){const v2=ac.createOscillator(),vg=ac.createGain();v2.frequency.value=5.5;vg.gain.value=f*vib;v2.connect(vg);vg.connect(o.frequency);v2.start(T);v2.stop(T+d+.1)}
+ g2.gain.setValueAtTime(0,T);g2.gain.linearRampToValueAtTime(v,T+(lp?.06:.015));g2.gain.setValueAtTime(v,T+d*.4);g2.gain.exponentialRampToValueAtTime(.0001,T+d);nd.connect(g2);g2.connect(an);o.start(T);o.stop(T+d+.05)}
+let LNB=null;function LNZ(t,d,v,f,type,sweep){if(!ctx())return;if(!LNB){LNB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const D=LNB.getChannelData(0);for(let i=0;i<D.length;i++)D[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g2=ac.createGain(),T=ac.currentTime+t;s.buffer=LNB;s.loop=true;fl.type=type||'bandpass';fl.frequency.setValueAtTime(f,T);if(sweep)fl.frequency.linearRampToValueAtTime(sweep,T+d);
+ g2.gain.setValueAtTime(0,T);g2.gain.linearRampToValueAtTime(v,T+d*.3);g2.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(fl);fl.connect(g2);g2.connect(an);s.start(T);s.stop(T+d+.05)}
+let labTimers=[];function labLater(fn,ms){labTimers.push(setTimeout(fn,ms))}
+function labStop(){labTimers.forEach(clearTimeout);labTimers=[];if(window.labLoopStop)labLoopStop()}
+LQA('.lq').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('.lqo');if(!b)return;q.querySelectorAll('.lqo').forEach(x=>x.classList.toggle('on',x===b));q.querySelector('.lqa').hidden=false}));
+
+{let loop=null,bar=0;const CH=[[43,59,62,66],[38,57,61,64]];
+const accomp=()=>{const t0=0,b=.75,c=CH[bar%2];LT(LN(c[0]),t0,b*2.6,.2,'sine');[1,2,3].forEach(k=>LT(LN(c[k]),t0+b,b*2,.06,'triangle'));bar++};
+window.labLoopStop=()=>{clearInterval(loop);loop=null;LQ('#gyP').textContent='반주 켜기';LQ('#gyP').classList.remove('on')};
+LQ('#gyP').onclick=()=>{if(loop){labStop();return}if(!ctx())return;bar=0;accomp();loop=setInterval(accomp,2250);LQ('#gyP').textContent='반주 끄기';LQ('#gyP').classList.add('on')};
+const K=[[74,'레'],[76,'미'],[78,'파#'],[79,'솔'],[81,'라'],[83,'시'],[85,'도#'],[86,'레']];
+LQ('#gyK').innerHTML=K.map(([n,l])=>`<button data-n="${n}">${l}</button>`).join('');
+LQ('#gyK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){LT(LN(+b.dataset.n),0,1.8,.2,'triangle');LT(LN(+b.dataset.n)*2,0,.9,.04,'sine')}});
+LQ('#sxD').onclick=()=>{if(!ctx())return;LT(180,0,1.2,.08,'sawtooth',900,.15);LT(260,.3,.9,.06,'sawtooth',900,.2)};
+LQ('#sxW').onclick=()=>LNZ(0,2.6,.35,400,'lowpass',1400);
+LQ('#sxB').onclick=()=>{for(let i=0;i<5;i++){LT(2600+Math.random()*900,i*.12,.09,.08,'sine')}};
+LQ('#sxC').onclick=()=>{for(let i=0;i<6;i++)LNZ(i*.5,.04,.25,i%2?2500:3500,'bandpass')};}
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else{bar=0;synthBar();synthTimer=setInterval(synthBar,2100)}
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
@@ -269,7 +328,7 @@ frame.addEventListener('pointerdown',e=>{if(e.target.closest('.spot'))return;con
  let bi=-1,bd=1e9;PATH.forEach(([px,py],i)=>{const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;bi=i}});
  if(bd<75){piano(SCALE[bi]);taps.push({i:bi,t:performance.now()})}});
 frame.addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b)return;tourOn=false;ctx();show(S.find(x=>'s-'+x.id===b.id))});
-$('stopAll').addEventListener('click',()=>{try{VA.pause()}catch(e){}tourOn=false;stop();try{if(syn)syn.cancel()}catch(e){}talkUntil=0;document.querySelectorAll('.spot.on').forEach(b=>b.classList.remove('on'))});
+$('stopAll').addEventListener('click',()=>{try{labStop()}catch(e){}try{VA.pause()}catch(e){}tourOn=false;stop();try{if(syn)syn.cancel()}catch(e){}talkUntil=0;document.querySelectorAll('.spot.on').forEach(b=>b.classList.remove('on'))});
 $('tour').addEventListener('click',()=>{tourOn=true;ctx();let i=0;const step=()=>{if(!tourOn||i>=S.length){tourOn=false;return}show(S[i++],step)};step()});
 
 /* 미술 이야기 */

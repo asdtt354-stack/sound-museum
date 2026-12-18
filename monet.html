@@ -86,6 +86,40 @@ header p{margin:6px 0 16px;opacity:.9}
 <p class="tag">이야기 문장은 시안용 예시예요. 곡이 정해지면 그 노래와 학생 감상에 맞춰 바꿔요.</p>
 
 <style>
+.lab{margin-top:18px;border-radius:12px;padding:16px;background:#ffffff10;border:2px solid #ffffff30}
+.lab h2{font:400 clamp(22px,5vw,30px)/1.15 "Black Han Sans",sans-serif;margin:0 0 6px;color:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))))}
+.lab .tg{display:inline-block;font-size:13px;padding:2px 10px;border-radius:12px;background:#ffffff1f;margin-bottom:6px}
+.lab>p{margin:0 0 12px}
+.lab .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.lab .row b{min-width:5.5em;font-size:15px}
+.lab button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;border:2px solid #ffffff55;background:#00000033;color:inherit;cursor:pointer;font:inherit;font-size:16px}
+.lab button.on,.lab button:active{background:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))));color:#111;border-color:transparent}
+.lab button:disabled{opacity:.3}
+.lab button.big{padding:10px 22px}
+.lab .out{min-height:1.6em;font-size:16px;margin:6px 0;letter-spacing:.04em}
+.lab .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:8px 0;max-width:560px}
+.lab .grid i{aspect-ratio:1;border-radius:50%;background:#ffffff14;cursor:pointer;display:block}
+.lab .grid i.on{background:var(--c)}
+.lab .grid i.now{outline:2px solid #fff}
+.lab .beats{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.lab .beats span{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff66;display:grid;place-items:center;font-size:13px}
+.lab .beats span.acc{border-width:4px}
+.lab .beats span.now{background:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))));color:#111}
+.lab .beats .gap{width:10px;border:0}
+.lq{margin-top:14px;padding-top:12px;border-top:1px dashed #ffffff40}
+.lq p{margin:0 0 8px}
+.lq .lqa{margin-top:8px;padding:10px 12px;border-radius:10px;background:#00000040}
+</style>
+<section class="lab" id="lab">
+<span class="tg">음악 실험실</span>
+<h2>드뷔시의 온음음계</h2>
+<p>보통 음계에는 반음이 섞여 있어서 "도"로 돌아가고 싶은 느낌이 들어요. 온음음계는 모든 음 사이가 온음이라 시작도 끝도 없이 둥둥 떠 있어요. 드뷔시는 이 음계로 안개 같은 소리를 만들었어요. 연못 물방울도 이 음계로 울려요.</p>
+<div class="row"><b>장음계</b><span id="mjK"></span></div>
+<div class="row"><b>온음음계</b><span id="wtK"></span></div>
+<div class="row"><button class="big" id="mjP">장음계로 흘려 듣기</button><button class="big" id="wtP">온음음계로 흘려 듣기</button></div>
+<div class="lq"><p><b>감상 질문</b> 두 음계 중 안개 낀 연못에 더 어울리는 쪽은?</p><div class="row"><button type="button" class="lqo">장음계</button><button type="button" class="lqo">온음음계</button></div><p class="lqa" hidden>정답은 없어요. 드뷔시는 온음음계로 "어디로 갈지 모르는" 몽롱한 느낌을 만들었어요. 모네가 선을 흐리게 그린 것처럼요.</p></div></section>
+
+<style>
 .art{margin-top:18px;background:var(--card);border-radius:10px;padding:16px}
 .art h2{font:400 clamp(24px,5vw,32px)/1.15 "Black Han Sans",sans-serif;color:var(--acc);margin:0 0 6px}
 .keys{list-style:none;margin:4px 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -170,6 +204,26 @@ async function loadSaved(){if(userBuf||!saved||!ac)return;try{userBuf=await ac.d
 const VO={"boy": ["나는 새벽에 이 연못가에 앉아 있는 걸 좋아해. 아무 말 안 해도 물소리랑 새소리가 음악처럼 들리거든. 너도 잠깐 귀 기울여 볼래?", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/82ad1c9f-85bc-45f5-9517-b7c74c4e87ba.mp3"], "lily": ["우리는 수련이야. 모네 아저씨는 우리를 250점 넘게 그렸대.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/b0b9efa7-94b3-4494-9da4-d29ba111bb94.mp3"], "school": ["안개 너머 학교야. 인상주의 화가들은 선보다 빛과 공기를 그렸어.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/8c8546f7-cac4-45e0-8f0b-eaa5d20edf44.mp3"], "willow": ["나는 버드나무야. 바람이 불면 가지가 현악기 활처럼 살랑거려.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/39e1e806-34b7-4e1d-ab95-7e741c3fabb8.mp3"], "mist": ["나는 새벽 안개야. 드뷔시의 음악도 나처럼 흐릿하고 부드럽대.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/c9352eae-ce4b-4100-ae3c-0425526753f3.mp3"], "pond": ["나를 톡 눌러 봐! 물방울 소리가 나. 왼쪽은 낮게, 오른쪽은 높게.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/2ceec7a1-c0ad-48c7-bc7b-59626c84af76.mp3"], "art": ["인상주의는 빛과 순간을 짧은 붓질로 그렸어요. 모네, 르누아르, 드가가 대표 화가이고, 음악에서는 드뷔시와 라벨이에요.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/c3b7ec76-6ec9-499a-bd54-99808246feb9.mp3"]};S.forEach(s=>{const v=VO[s.id];if(v){s.t=v[0];s.au=v[1]}});
 const VA=new Audio();VA.preload='auto';
 function playVoice(s,fin,fallback){try{if(syn)syn.cancel()}catch(e){}let done=false;const bad=()=>{if(done)return;done=true;fallback()};VA.onloadedmetadata=()=>{if(isFinite(VA.duration))talkUntil=performance.now()+VA.duration*1000+200};VA.onended=()=>{if(done)return;done=true;talkUntil=0;fin()};VA.onerror=bad;talkId=s.id;talkUntil=performance.now()+15000;VA.src=s.au;try{const p=VA.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
+
+const LQ=s=>document.querySelector(s),LQA=s=>[...document.querySelectorAll(s)];
+function LN(n){return 440*2**((n-69)/12)}
+function LT(f,t,d,v,type,lp,vib){if(!ctx())return;const o=ac.createOscillator(),g2=ac.createGain();o.type=type||'triangle';o.frequency.value=f;let nd=o;
+ if(lp){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;o.connect(l);nd=l}
+ const T=ac.currentTime+t;if(vib){const v2=ac.createOscillator(),vg=ac.createGain();v2.frequency.value=5.5;vg.gain.value=f*vib;v2.connect(vg);vg.connect(o.frequency);v2.start(T);v2.stop(T+d+.1)}
+ g2.gain.setValueAtTime(0,T);g2.gain.linearRampToValueAtTime(v,T+(lp?.06:.015));g2.gain.setValueAtTime(v,T+d*.4);g2.gain.exponentialRampToValueAtTime(.0001,T+d);nd.connect(g2);g2.connect(an);o.start(T);o.stop(T+d+.05)}
+let LNB=null;function LNZ(t,d,v,f,type,sweep){if(!ctx())return;if(!LNB){LNB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const D=LNB.getChannelData(0);for(let i=0;i<D.length;i++)D[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g2=ac.createGain(),T=ac.currentTime+t;s.buffer=LNB;s.loop=true;fl.type=type||'bandpass';fl.frequency.setValueAtTime(f,T);if(sweep)fl.frequency.linearRampToValueAtTime(sweep,T+d);
+ g2.gain.setValueAtTime(0,T);g2.gain.linearRampToValueAtTime(v,T+d*.3);g2.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(fl);fl.connect(g2);g2.connect(an);s.start(T);s.stop(T+d+.05)}
+let labTimers=[];function labLater(fn,ms){labTimers.push(setTimeout(fn,ms))}
+function labStop(){labTimers.forEach(clearTimeout);labTimers=[];if(window.labLoopStop)labLoopStop()}
+LQA('.lq').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('.lqo');if(!b)return;q.querySelectorAll('.lqo').forEach(x=>x.classList.toggle('on',x===b));q.querySelector('.lqa').hidden=false}));
+
+{const MJ=[[60,'도'],[62,'레'],[64,'미'],[65,'파'],[67,'솔'],[69,'라'],[71,'시'],[72,'도']],WT=[[60,'도'],[62,'레'],[64,'미'],[66,'파#'],[68,'솔#'],[70,'라#'],[72,'도']];
+const pl=n=>{LT(LN(n),0,1.6,.22,'sine');LT(LN(n)*2,0,.8,.04,'sine')};
+LQ('#mjK').innerHTML=MJ.map(([n,l])=>`<button data-n="${n}">${l}</button>`).join(' ');LQ('#wtK').innerHTML=WT.map(([n,l])=>`<button data-n="${n}">${l}</button>`).join(' ');
+LQA('#mjK,#wtK').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pl(+b.dataset.n)}));
+const flow=S2=>{labStop();const seq=[...S2,...S2.slice(0,-1).reverse()];seq.forEach(([n],i)=>labLater(()=>pl(n),i*220));if(ctx())LT(LN(S2[0][0]-12),0,seq.length*.22+1,.12,'sine')};
+LQ('#mjP').onclick=()=>flow(MJ);LQ('#wtP').onclick=()=>flow(WT);}
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else{bar=0;synthBar();synthTimer=setInterval(synthBar,BARMS)}
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
@@ -188,7 +242,7 @@ function draw(now,k,tw){MIST.forEach(([x,y],i)=>glowAt(x+Math.sin(tw*.25+i*2)*(4
  LILY.forEach(([x,y],i)=>glowAt(x,y,32,'rgba(255,205,225,A)',playing?.12+mid*.9*(.5+.5*Math.sin(tw*2+i)):0));
  for(let i=rings.length-1;i>=0;i--){const r=rings[i],a=(now-r.t)/1600;if(a>1){rings.splice(i,1);continue}g.strokeStyle=`rgba(255,255,255,${(1-a)*.8})`;g.lineWidth=2.5*k;
   for(const q of[0,.25]){const b=a-q;if(b<0)continue;g.beginPath();g.ellipse(r.x*k,r.y*k,(10+b*110)*k,(4+b*38)*k,0,0,Math.PI*2);g.stroke()}}}
-const DROP=[60,62,64,67,69,72,74,76,79,81];
+const DROP=[60,62,64,66,68,70,72,74,76,78];
 function tapAt(x,y,now){if(y<330)return;tone(DROP[Math.min(9,Math.floor(x/136))],[[1,.3,'sine'],[2,.06,'sine']],1.4);rings.push({x,y,t:now})}
 function loop(now){
  if(an&&playing){an.getByteFrequencyData(data);let s=0,b=0,m=0,h=0;for(let i=0;i<data.length;i++){s+=data[i];if(i<10)b+=data[i];else if(i<60)m+=data[i];else if(i<300)h+=data[i]}
@@ -227,7 +281,7 @@ function show(s,next){if(s.art&&VO.art&&!s.noau)s=Object.assign({},s,{id:'__art'
   syn.speak(u);setTimeout(()=>{if(!syn.speaking&&!f&&!st){talkId=s.id;talkUntil=performance.now()+est;setTimeout(end,est)}},1500);return}catch(e){}}
  setTimeout(fin,est)}
 frame.addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b)return;tourOn=false;ctx();show(S.find(x=>'s-'+x.id===b.id))});
-$('stopAll').addEventListener('click',()=>{try{VA.pause()}catch(e){}tourOn=false;stop();try{if(syn)syn.cancel()}catch(e){}talkUntil=0;document.querySelectorAll('.spot.on').forEach(b=>b.classList.remove('on'))});
+$('stopAll').addEventListener('click',()=>{try{labStop()}catch(e){}try{VA.pause()}catch(e){}tourOn=false;stop();try{if(syn)syn.cancel()}catch(e){}talkUntil=0;document.querySelectorAll('.spot.on').forEach(b=>b.classList.remove('on'))});
 $('tour').addEventListener('click',()=>{tourOn=true;ctx();let i=0;const step=()=>{if(!tourOn||i>=S.length){tourOn=false;return}show(S[i++],step)};step()});
 
 const P=[{"n": "클로드 모네", "d": "1840–1926 · 프랑스", "w": "「수련」 연작, 「인상, 해돋이」", "me": 1}, {"n": "피에르오귀스트 르누아르", "d": "1841–1919 · 프랑스", "w": "「물랭 드 라 갈레트의 무도회」"}, {"n": "에드가 드가", "d": "1834–1917 · 프랑스", "w": "발레리나 그림"}, {"n": "카미유 피사로", "d": "1830–1903 · 프랑스", "w": "파리 거리 풍경"}, {"n": "베르트 모리조", "d": "1841–1895 · 프랑스", "w": "「요람」"}];
