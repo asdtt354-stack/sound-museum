@@ -212,7 +212,19 @@ const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('expo-songs',1)
 async function getSong(){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('songs').objectStore('songs').get(SID);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
 async function putSong(name,blob){try{const db=await idb();db.transaction('songs','readwrite').objectStore('songs').put({name,blob},SID)}catch(e){}}
 getSong().then(s=>{if(s){saved=s;$('songName').textContent='저장된 음악: '+s.name+' · 음악 켜기를 누르면 재생돼요'}});
-async function loadSaved(){if(userBuf||!saved||!ac)return;try{userBuf=await ac.decodeAudioData(await saved.blob.arrayBuffer());$('songName').textContent='지금 음악: '+saved.name}catch(e){saved=null}}
+async function loadSaved(){if(userBuf||!ac)return;if(saved){try{userBuf=await ac.decodeAudioData(await saved.blob.arrayBuffer());$('songName').textContent='지금 음악: '+saved.name;return}catch(e){saved=null}}
+ if(cloud&&!cloudEl){try{const r=await fetch(cloud.url);if(!r.ok)throw 0;userBuf=await ac.decodeAudioData(await r.arrayBuffer());$('songName').textContent='지금 음악: '+cloud.name}catch(e){cloudEl=new Audio(cloud.url);cloudEl.onended=()=>{if(playing)stop()}}}}
+/* 선생님 전시 음악 (QR ?t=) */
+const T=(new URLSearchParams(location.search).get('t')||'');let cloud=null,cloudEl=null;
+if(/^[A-Za-z0-9]{10,40}$/.test(T)){document.querySelectorAll('a.home').forEach(a=>a.href='index.html?t='+T);
+ const K='AIzaSyBalg0f5x0ydfHxn_nzgZ1pAELvJw6PzoY',U='https://firestore.googleapis.com/v1/projects/eaim-classroom/databases/(default)/documents/teachers/'+T+'/rooms/expo-museum?key='+K;
+ const tok=async()=>{let t=sessionStorage.getItem('expo-anon');if(t)return t;const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});const j=await r.json();t=j.idToken||'';if(t)sessionStorage.setItem('expo-anon',t);return t};
+ (async()=>{try{let r=await fetch(U);if(r.status===401||r.status===403){sessionStorage.removeItem('expo-anon');r=await fetch(U,{headers:{Authorization:'Bearer '+await tok()}})}
+  if(!r.ok)return;const f=(await r.json()).fields||{};if(f.classOn&&f.classOn.booleanValue===false){if(!saved)$('songName').textContent='선생님이 전시 음악을 닫아 두었어요. 기본 음악이 나와요.';return}
+  const g=f.songs&&f.songs.mapValue&&f.songs.mapValue.fields&&f.songs.mapValue.fields[SID];const m=g&&g.mapValue&&g.mapValue.fields;
+  if(m&&m.url&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(m.url.stringValue)){cloud={url:m.url.stringValue,name:(m.name&&m.name.stringValue||'전시 음악').replace(/[<>&]/g,'')};
+   if(!saved)$('songName').textContent='전시 음악: '+cloud.name+' · 음악 켜기를 누르면 재생돼요'}}catch(e){}})()}
+const _stopX=stop;stop=function(){if(cloudEl){try{cloudEl.pause();cloudEl.currentTime=0}catch(e){}}_stopX()};
 const VO={"boy": ["주말엔 친구들이랑 강변에서 공을 차. 웃음소리가 박자처럼 통통 튀지! 너도 같이 뛸래?", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/fac566cf-87b7-4d83-8e69-1389ce7b85b9.mp3"], "ball": ["나는 축구공이야. 통통 튀는 리듬은 짧은 음표 같아.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/42c7c7b2-45d4-4d21-894c-ce3ab8137e42.mp3"], "girl": ["그림을 아무 데나 톡톡 눌러 봐! 마림바 소리랑 색 점이 터져.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/dacfb160-422a-4d8e-8304-aec7a5b3a663.mp3"], "bridge": ["쇠라 아저씨는 나 같은 다리도 작은 점만 찍어서 그렸어.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/edeaa1ab-0269-4dfd-a3a5-402046f255a1.mp3"], "river": ["파란 점, 하얀 점이 나란히 있어서 멀리서 보면 반짝이는 물빛이 돼.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/40c83d9b-fdf2-4a24-bf4a-22e978dfce20.mp3"], "trees": ["초록 점 사이에 노랑 점, 파랑 점이 숨어 있어. 찾아봐!", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/f44954d7-b7ce-4869-97cd-989ff490c2f2.mp3"], "art": ["신인상주의는 작은 색 점을 나란히 찍어 그렸어요. 쇠라와 시냐크가 대표 화가이고, 음악에서는 음을 점처럼 흩어 놓은 베베른이 있어요.", "https://assets.vidiq.com/voiceovers/077274a1-a59b-4d8a-929e-f988f563e701/079daf8a-efad-4a06-94fc-71acab60f1b8.mp3"]};S.forEach(s=>{const v=VO[s.id];if(v){s.t=v[0];s.au=v[1]}});
 const VA=new Audio();VA.preload='auto';
 function playVoice(s,fin,fallback){try{if(syn)syn.cancel()}catch(e){}let done=false;const bad=()=>{if(done)return;done=true;fallback()};VA.onloadedmetadata=()=>{if(isFinite(VA.duration))talkUntil=performance.now()+VA.duration*1000+200};VA.onended=()=>{if(done)return;done=true;talkUntil=0;fin()};VA.onerror=bad;talkId=s.id;talkUntil=performance.now()+15000;VA.src=s.au;try{const p=VA.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
@@ -253,7 +265,7 @@ LQA('.kk').forEach(k=>k.addEventListener('click',e=>{const o=e.target.closest('.
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else{bar=0;synthBar();synthTimer=setInterval(synthBar,BARMS)}
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
-$('play').addEventListener('click',async()=>{if(playing)return stop();ctx();await loadSaved();play()});
+$('play').addEventListener('click',async()=>{if(playing)return stop();ctx();await loadSaved();if(!userBuf&&cloudEl){stop();playing=true;cloudEl.currentTime=0;cloudEl.play().catch(()=>{});$('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true');$('songName').textContent='지금 음악: '+cloud.name;return}play()});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!ctx())return;
  $('songName').textContent='노래를 불러오는 중이에요…';
  try{userBuf=await ac.decodeAudioData(await f.arrayBuffer());putSong(f.name,f);$('songName').textContent='지금 노래: '+f.name;play()}

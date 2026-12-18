@@ -211,7 +211,19 @@ const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('expo-songs',1)
 async function getSong(){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('songs').objectStore('songs').get(SID);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
 async function putSong(name,blob){try{const db=await idb();db.transaction('songs','readwrite').objectStore('songs').put({name,blob},SID)}catch(e){}}
 getSong().then(s=>{if(s){saved=s;$('songName').textContent='저장된 음악: '+s.name+' · 음악 켜기를 누르면 재생돼요'}});
-async function loadSaved(){if(userBuf||!saved||!ac)return;try{userBuf=await ac.decodeAudioData(await saved.blob.arrayBuffer());$('songName').textContent='지금 음악: '+saved.name}catch(e){saved=null}}
+async function loadSaved(){if(userBuf||!ac)return;if(saved){try{userBuf=await ac.decodeAudioData(await saved.blob.arrayBuffer());$('songName').textContent='지금 음악: '+saved.name;return}catch(e){saved=null}}
+ if(cloud&&!cloudEl){try{const r=await fetch(cloud.url);if(!r.ok)throw 0;userBuf=await ac.decodeAudioData(await r.arrayBuffer());$('songName').textContent='지금 음악: '+cloud.name}catch(e){cloudEl=new Audio(cloud.url);cloudEl.onended=()=>{if(playing)stop()}}}}
+/* 선생님 전시 음악 (QR ?t=) */
+const T=(new URLSearchParams(location.search).get('t')||'');let cloud=null,cloudEl=null;
+if(/^[A-Za-z0-9]{10,40}$/.test(T)){document.querySelectorAll('a.home').forEach(a=>a.href='index.html?t='+T);
+ const K='AIzaSyBalg0f5x0ydfHxn_nzgZ1pAELvJw6PzoY',U='https://firestore.googleapis.com/v1/projects/eaim-classroom/databases/(default)/documents/teachers/'+T+'/rooms/expo-museum?key='+K;
+ const tok=async()=>{let t=sessionStorage.getItem('expo-anon');if(t)return t;const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});const j=await r.json();t=j.idToken||'';if(t)sessionStorage.setItem('expo-anon',t);return t};
+ (async()=>{try{let r=await fetch(U);if(r.status===401||r.status===403){sessionStorage.removeItem('expo-anon');r=await fetch(U,{headers:{Authorization:'Bearer '+await tok()}})}
+  if(!r.ok)return;const f=(await r.json()).fields||{};if(f.classOn&&f.classOn.booleanValue===false){if(!saved)$('songName').textContent='선생님이 전시 음악을 닫아 두었어요. 기본 음악이 나와요.';return}
+  const g=f.songs&&f.songs.mapValue&&f.songs.mapValue.fields&&f.songs.mapValue.fields[SID];const m=g&&g.mapValue&&g.mapValue.fields;
+  if(m&&m.url&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(m.url.stringValue)){cloud={url:m.url.stringValue,name:(m.name&&m.name.stringValue||'전시 음악').replace(/[<>&]/g,'')};
+   if(!saved)$('songName').textContent='전시 음악: '+cloud.name+' · 음악 켜기를 누르면 재생돼요'}}catch(e){}})()}
+const _stopX=stop;stop=function(){if(cloudEl){try{cloudEl.pause();cloudEl.currentTime=0}catch(e){}}_stopX()};
 
 const LQ=s=>document.querySelector(s),LQA=s=>[...document.querySelectorAll(s)];
 function LN(n){return 440*2**((n-69)/12)}
@@ -248,7 +260,7 @@ LQA('.kk').forEach(k=>k.addEventListener('click',e=>{const o=e.target.closest('.
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else{bar=0;synthBar();synthTimer=setInterval(synthBar,BARMS)}
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
-$('play').addEventListener('click',async()=>{if(playing)return stop();ctx();await loadSaved();play()});
+$('play').addEventListener('click',async()=>{if(playing)return stop();ctx();await loadSaved();if(!userBuf&&cloudEl){stop();playing=true;cloudEl.currentTime=0;cloudEl.play().catch(()=>{});$('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true');$('songName').textContent='지금 음악: '+cloud.name;return}play()});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!ctx())return;
  $('songName').textContent='노래를 불러오는 중이에요…';
  try{userBuf=await ac.decodeAudioData(await f.arrayBuffer());putSong(f.name,f);$('songName').textContent='지금 노래: '+f.name;play()}

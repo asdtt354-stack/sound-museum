@@ -136,6 +136,14 @@ main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
 <h3>스테이션 음악 저장</h3>
 <p>스테이션에 둘 기기에서 한 번만 해 두면, 각 그림에서 "음악 켜기"를 누를 때 저장한 음악이 바로 재생돼요. 음악 파일은 이 기기 안에만 저장되고 인터넷에는 올라가지 않아요.</p>
 <div class="songs" id="songs"></div>
+<h3>☁️ 학생 휴대폰으로 듣기</h3>
+<p>EAIM 선생님 계정(구글)으로 로그인해서 장면마다 음악을 올리면, 스테이션 QR로 들어온 학생 휴대폰에서도 그 음악이 나와요. 음악은 선생님 폴더에만 올라가고, QR 주소를 아는 사람만 들을 수 있어요. 전시가 끝나면 "음악 모두 지우기"를 눌러 주세요.</p>
+<div class="row"><button class="btn" id="cLogin">구글로 로그인</button><span id="cWho" class="small"></span></div>
+<div id="cBox" hidden>
+<div class="row"><button class="btn" id="cOpen">전시 음악 열림</button><button class="btn line" id="cClear">음악 모두 지우기</button></div>
+<div class="songs" id="cSongs"></div>
+</div>
+<p id="cMsg" aria-live="polite"></p>
 <h3>인증서와 숨은 방</h3>
 <p>인증서 위쪽에 들어갈 학교·전시 이름을 적어 두세요. 학생이 보여 준 인증 번호가 맞는지는 학번으로 확인할 수 있어요.</p>
 <div class="tools">
@@ -145,10 +153,53 @@ main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
 </div>
 <p id="vOut" aria-live="polite"></p>
 <h3>스테이션 QR</h3>
-<p>그림 옆에 붙일 QR이에요. 이 페이지를 연 주소를 기준으로 만들어져요.</p>
+<p>그림 옆에 붙일 QR이에요. 이 페이지를 연 주소를 기준으로 만들어져요. ☁️ 칸에서 로그인하면 QR에 선생님 전시 음악이 함께 연결돼요.</p>
 <div class="qrs" id="qrs"></div>
 </details>
 </main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const CFG={apiKey:"AIzaSyBalg0f5x0ydfHxn_nzgZ1pAELvJw6PzoY",authDomain:"eaim-classroom.firebaseapp.com",projectId:"eaim-classroom",storageBucket:"eaim-classroom.firebasestorage.app",messagingSenderId:"294479576192",appId:"1:294479576192:web:9cefc6a5b7d97d3911ba65"};
+const V='10.12.2',G=n=>import(`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`);
+const LIST=[...document.querySelectorAll('#road2 a.st, #road a.st')].map(a=>({id:a.getAttribute('href').replace(/\.html.*$/,''),t:a.querySelector('b').textContent}));
+let F=null,uid=null,room=null,rref=null;const MAX=20*1024*1024;
+const msg=t=>$('cMsg').textContent=t;
+async function boot(){if(F)return F;msg('Firebase를 불러오는 중이에요…');
+ const [A,U,D,S]=await Promise.all([G('app'),G('auth'),G('firestore'),G('storage')]);
+ const app=A.initializeApp(CFG,'expo');F={U,D,S,auth:U.getAuth(app),db:D.getFirestore(app),st:S.getStorage(app)};
+ try{await U.setPersistence(F.auth,U.browserSessionPersistence)}catch(e){}
+ try{await U.getRedirectResult(F.auth)}catch(e){}
+ U.onAuthStateChanged(F.auth,u=>{if(u&&!u.isAnonymous)ready(u);else{uid=null;$('cBox').hidden=true;$('cWho').textContent='';$('cLogin').textContent='구글로 로그인'}});
+ msg('');return F}
+async function login(){try{await boot()}catch(e){msg('Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+ if(uid){await F.U.signOut(F.auth);return}
+ const p=new F.U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ try{await F.U.signInWithPopup(F.auth,p)}catch(e){if(e.code==='auth/popup-blocked')return F.U.signInWithRedirect(F.auth,p);
+  msg(e.code==='auth/unauthorized-domain'?'이 주소는 아직 Firebase 승인된 도메인에 없어요. Authentication → 설정 → 승인된 도메인에 이 주소를 넣어 주세요.':'로그인하지 못했어요 ('+(e.code||e.message)+')')}}
+async function ready(u){uid=u.uid;window.__expoT=uid;window.buildQR&&buildQR();$('cWho').textContent=' '+(u.email||'')+' 로그인됨';$('cLogin').textContent='로그아웃';
+ rref=F.D.doc(F.db,'teachers',uid,'rooms','expo-museum');
+ try{const s=await F.D.getDoc(rref);if(s.exists())room=s.data();else{room={platform:'expo',name:'소리로 걷는 미술관',classOn:true,songs:{},createdAt:Date.now()};await F.D.setDoc(rref,room)}
+  room.songs=room.songs||{};$('cBox').hidden=false;render();msg('')}catch(e){msg('전시 방을 열지 못했어요 ('+(e.code||e.message)+')')}}
+function render(){$('cOpen').textContent=room.classOn?'🟢 전시 음악 열림 (누르면 닫기)':'⚪ 전시 음악 닫힘 (누르면 열기)';
+ $('cSongs').innerHTML=LIST.map(s=>{const g=room.songs[s.id];return `<div class="song"><b>${s.t}</b><span>${g?'☁️ '+g.name.replace(/[<>&]/g,''):'아직 없음'}</span><label>음악 올리기<input type="file" accept="audio/*" data-c="${s.id}"></label></div>`}).join('')}
+async function upload(sid,f){if(f.size>MAX){msg('한 곡은 20MB까지 올릴 수 있어요. mp3로 바꿔서 올려 주세요.');return}
+ if(!/^audio\//.test(f.type||'audio/mpeg')){msg('음악 파일만 올릴 수 있어요.');return}
+ const ext=(f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'mp3',path=`teachers/${uid}/media/expo/${sid}-${Date.now()}.${ext}`;
+ msg(f.name+' 올리는 중이에요…');
+ try{const r=F.S.ref(F.st,path);await F.S.uploadBytes(r,f,{contentType:f.type||'audio/mpeg',customMetadata:{app:'expo'}});const url=await F.S.getDownloadURL(r);
+  const old=room.songs[sid];room.songs[sid]={name:f.name.slice(0,80),url,path,at:Date.now()};await F.D.updateDoc(rref,{['songs.'+sid]:room.songs[sid]});
+  if(old&&old.path)try{await F.S.deleteObject(F.S.ref(F.st,old.path))}catch(e){}
+  render();msg(f.name+' 올렸어요.')}catch(e){msg('올리지 못했어요 ('+(e.code||e.message)+')')}}
+$('cLogin').addEventListener('click',login);
+$('cSongs').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)upload(e.target.dataset.c,f)});
+$('cOpen').addEventListener('click',async()=>{room.classOn=!room.classOn;try{await F.D.updateDoc(rref,{classOn:room.classOn})}catch(e){msg('바꾸지 못했어요')}render()});
+$('cClear').addEventListener('click',async()=>{const n=Object.keys(room.songs).length;if(!n){msg('지울 음악이 없어요.');return}
+ if(!confirm(`올린 전시 음악 ${n}곡을 모두 지울까요? 학생 휴대폰에서도 더 이상 나오지 않아요.`))return;
+ for(const g of Object.values(room.songs))if(g.path)try{await F.S.deleteObject(F.S.ref(F.st,g.path))}catch(e){}
+ room.songs={};try{await F.D.updateDoc(rref,{songs:{}})}catch(e){}render();msg('전시 음악을 모두 지웠어요.')});
+if(sessionStorage.getItem('expo-cloud'))boot();
+$('cLogin').addEventListener('click',()=>sessionStorage.setItem('expo-cloud','1'));
+</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -188,9 +239,13 @@ refresh();
 
 /* QR */
 const base=location.href.replace(/[^/]*([?#].*)?$/,'');
-$('qrs').innerHTML=ALL.map((s,i)=>`<div class="qr"><div id="qr-${s.id}"></div>${i<5?'1관':'2관'} ${i<5?i+1:i-4}. ${s.t}</div>`).join('');
-if(window.QRCode)ALL.forEach(s=>{try{new QRCode($('qr-'+s.id),{text:base+s.id+'.html',width:128,height:128})}catch(e){}});
-else $('qrs').textContent='QR을 만들려면 인터넷 연결이 필요해요.';
+window.buildQR=()=>{const q=window.__expoT?'?t='+window.__expoT:'';
+ $('qrs').innerHTML=[{id:'index',t:'전시 지도'},...ALL].map((s,i)=>`<div class="qr"><div id="qr-${s.id}"></div>${i===0?'':(i<=5?'1관 '+i:'2관 '+(i-5))+'. '}${s.t}</div>`).join('');
+ if(window.QRCode)[{id:'index'},...ALL].forEach(s=>{try{new QRCode($('qr-'+s.id),{text:base+s.id+'.html'+q,width:128,height:128})}catch(e){}});
+ else $('qrs').textContent='QR을 만들려면 인터넷 연결이 필요해요.'};
+buildQR();
+/* 학생이 ?t= 로 지도를 열면 장면 링크에도 붙여 줌 */
+{const T=new URLSearchParams(location.search).get('t');if(T&&/^[A-Za-z0-9]{10,40}$/.test(T))document.querySelectorAll('a.st,a[href="jam.html"]').forEach(a=>{a.href=a.getAttribute('href')+'?t='+T})}
 
 /* 미션 */
 const norm=v=>v.replace(/\s+/g,'');
