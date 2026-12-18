@@ -1,0 +1,16 @@
+{
+  "name": "소리로 걷는 미술관",
+  "short_name": "소리 미술관",
+  "description": "그림이 같은 시대의 음악과 함께 말을 거는 음악·미술 융합 전시 웹앱",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120f1c",
+  "theme_color": "#241e3d",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
