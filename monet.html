@@ -28,7 +28,7 @@ header p{margin:6px 0 16px;opacity:.9}
 <header>
 <a class="home" href="index.html">← 전시 지도로</a>
 <h1>수련 연못의 노래</h1>
-<p>음악을 켜고 그림 속 반짝이는 점을 눌러 보세요. 연못 물을 누르면 물방울 소리가 나요. 모든 이야기를 들으면 탐정 암호가 나타나요.</p>
+<p>음악을 켜고 그림 속 반짝이는 점을 눌러 보세요. 연못 물을 누르면 물방울 소리가 나요. 모든 이야기를 들으면 비밀 암호가 나타나요.</p>
 </header>
 
 <style>
@@ -66,10 +66,10 @@ header p{margin:6px 0 16px;opacity:.9}
 </style>
 <div class="bar">
 <button id="play" class="main" aria-pressed="false">음악 켜기</button>
-<label>우리 노래 넣기<input type="file" id="file" accept="audio/*"></label>
+<label>음악 넣기<input type="file" id="file" accept="audio/*"></label>
 <button id="tour">차례대로 모두 듣기</button>
 <button id="stopAll">■ 멈추기</button>
-<span id="songName">지금은 임시 음악이에요. 학생 노래 파일을 넣으면 그 노래에 맞춰 움직여요.</span>
+<span id="songName">지금은 임시 음악이에요. 음악 파일을 넣으면 그 음악에 맞춰 움직여요.</span>
 </div>
 
 <style>
@@ -110,6 +110,17 @@ header p{margin:6px 0 16px;opacity:.9}
 .lq p{margin:0 0 8px}
 .lq .lqa{margin-top:8px;padding:10px 12px;border-radius:10px;background:#00000040}
 </style>
+<style>
+.kk{margin-top:14px;padding-top:12px;border-top:1px dashed #ffffff40}
+.kk h3{margin:0 0 4px;font:400 20px/1.2 "Black Han Sans",sans-serif}
+.kk .kkd{margin:0 0 10px;font-size:14px;opacity:.85}
+.kk .steps{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.kk .steps span{font-size:13px;padding:3px 10px;border-radius:12px;background:#ffffff14}
+.kk .steps span.on{background:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))));color:#111}
+.kk .ks{margin-bottom:12px}
+.kk .ks p{margin:0 0 8px}
+.kk .ka{margin-top:8px;padding:10px 12px;border-radius:10px;background:#00000040}
+</style>
 <section class="lab" id="lab">
 <span class="tg">음악 실험실</span>
 <h2>드뷔시의 온음음계</h2>
@@ -117,7 +128,7 @@ header p{margin:6px 0 16px;opacity:.9}
 <div class="row"><b>장음계</b><span id="mjK"></span></div>
 <div class="row"><b>온음음계</b><span id="wtK"></span></div>
 <div class="row"><button class="big" id="mjP">장음계로 흘려 듣기</button><button class="big" id="wtP">온음음계로 흘려 듣기</button></div>
-<div class="lq"><p><b>감상 질문</b> 두 음계 중 안개 낀 연못에 더 어울리는 쪽은?</p><div class="row"><button type="button" class="lqo">장음계</button><button type="button" class="lqo">온음음계</button></div><p class="lqa" hidden>정답은 없어요. 드뷔시는 온음음계로 "어디로 갈지 모르는" 몽롱한 느낌을 만들었어요. 모네가 선을 흐리게 그린 것처럼요.</p></div></section>
+<div class="kk"><h3>꼬꼬무 질문</h3><p class="kkd">꼬리에 꼬리를 무는 질문이에요. 사실에서 시작해 개념을 거쳐, 정답 없는 논쟁까지 가 봐요.</p><div class="steps"><span data-s="0" class=on>1단계 사실</span><span data-s="1">2단계 개념</span><span data-s="2">3단계 논쟁</span></div><div class="ks" data-s="0"><p><b>1단계 사실</b> 모네의 그림과 드뷔시의 음악, 둘 다 "또렷함" 대신 무엇을 담았을까요?</p><div class="row"><button type="button" class="ko">빛과 분위기</button><button type="button" class="ko">정확한 모양과 박자</button></div><p class="ka" hidden>모네는 윤곽선을 흐리게 그려 순간의 빛을, 드뷔시는 박자와 화음을 흐리게 해서 안개 같은 분위기를 담았어요.</p><button type="button" class="kn" hidden>꼬리 질문 →</button></div><div class="ks" data-s="1" hidden><p><b>2단계 개념</b> 모네의 흐린 붓질처럼, 드뷔시는 어떤 음계로 소리를 흐리게 했을까요?</p><div class="row"><button type="button" class="ko">온음음계</button><button type="button" class="ko">장음계</button></div><p class="ka" hidden>온음음계는 반음이 없어 돌아갈 중심음이 사라져요. 그림에서 또렷한 윤곽선이 사라진 것과 같은 역할이에요.</p><button type="button" class="kn" hidden>꼬리 질문 →</button></div><div class="ks" data-s="2" hidden><p><b>3단계 논쟁</b> 또렷한 형태가 없는 그림, 또렷한 중심음이 없는 음악도 "잘 만든 작품"일까요?</p><div class="row"><button type="button" class="ko">그렇다, 느낌을 전하는 게 예술이다</button><button type="button" class="ko">아니다, 형태와 중심이 분명해야 한다</button></div><p class="ka" hidden>1874년 한 비평가는 모네의 「인상, 해돋이」를 "덜 그린 그림"이라 비웃으며 "인상주의자"라고 불렀어요. 그 놀림이 그림과 음악 사조의 이름이 됐죠. 친구는 어느 쪽인지 이야기해 보세요.</p></div></div></section>
 
 <style>
 .art{margin-top:18px;background:var(--card);border-radius:10px;padding:16px}
@@ -163,7 +174,7 @@ header p{margin:6px 0 16px;opacity:.9}
 .code{font:400 clamp(28px,7vw,44px)/1.1 "Black Han Sans",sans-serif;color:var(--acc);letter-spacing:.1em}
 </style>
 <section class="mission">
-<h2>음악탐정단 단서</h2>
+<h2>비밀 암호</h2>
 <p id="mText">그림 속 여섯 친구의 이야기를 모두 들으면 이 스테이션의 암호가 나타나요.</p>
 <div class="dots" id="mDots"></div>
 <div class="code" id="mCode" hidden>물 결 소 리</div>
@@ -224,6 +235,10 @@ LQ('#mjK').innerHTML=MJ.map(([n,l])=>`<button data-n="${n}">${l}</button>`).join
 LQA('#mjK,#wtK').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pl(+b.dataset.n)}));
 const flow=S2=>{labStop();const seq=[...S2,...S2.slice(0,-1).reverse()];seq.forEach(([n],i)=>labLater(()=>pl(n),i*220));if(ctx())LT(LN(S2[0][0]-12),0,seq.length*.22+1,.12,'sine')};
 LQ('#mjP').onclick=()=>flow(MJ);LQ('#wtP').onclick=()=>flow(WT);}
+
+LQA('.kk').forEach(k=>k.addEventListener('click',e=>{const o=e.target.closest('.ko'),n=e.target.closest('.kn');
+ if(o){const s=o.closest('.ks');s.querySelectorAll('.ko').forEach(x=>x.classList.toggle('on',x===o));s.querySelector('.ka').hidden=false;const nb=s.querySelector('.kn');if(nb)nb.hidden=false}
+ if(n){const s=n.closest('.ks'),i=+s.dataset.s+1,nx=k.querySelector(`.ks[data-s="${i}"]`);if(nx){nx.hidden=false;n.hidden=true;k.querySelectorAll('.steps span').forEach(x=>x.classList.toggle('on',+x.dataset.s===i));nx.scrollIntoView({behavior:'smooth',block:'nearest'})}}}));
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else{bar=0;synthBar();synthTimer=setInterval(synthBar,BARMS)}
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
@@ -288,7 +303,7 @@ const P=[{"n": "클로드 모네", "d": "1840–1926 · 프랑스", "w": "「수
 $('painters').innerHTML=P.map(p=>`<article${p.me?' class="me"':''}><h3>${p.n}</h3><small>${p.d}</small><p>${p.w}</p></article>`).join('');
 $('artSay').addEventListener('click',()=>{tourOn=false;ctx();show({id:SPEAKER,name:'인상주의 이야기',pitch:1,art:1,t:"이 그림은 인상주의, 모네 스타일이에요. 빛과 순간, 짧은 붓질, 밝은 색. 같은 화가로는 모네, 르누아르, 드가, 피사로, 모리조가 있어요. 음악에서는 드뷔시가 인상주의 작곡가로 불려요."})});
 
-const CHEERS=["노래 최고예요!", "마음이 편안해져요", "가사가 마음에 와닿아요", "우리 학교 최고!", "다음 노래도 기대돼요", "목소리가 맑아요", "고생 많았어요, 멋져요", "오래 듣고 싶어요"];
+const CHEERS=["물소리처럼 맑아요", "안개 속에 있는 것 같아요", "마음이 편안해져요", "빛이 반짝이는 소리 같아요", "드뷔시 최고!", "그림과 음악이 닮았어요", "더 듣고 싶어요", "멋진 전시예요"];
 $('chips').innerHTML=CHEERS.map((c,i)=>`<button type="button" data-i="${i}">${c}</button>`).join('');
 let sent=0;
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

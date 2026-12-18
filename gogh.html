@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>말하는 별밤</title>
-<meta name="claude:search" content="고흐풍 별밤 그림 속 소년, 달, 별, 소용돌이 하늘, 학교, 마을을 누르면 각자 한국어로 이야기하고 소년은 입을 움직이며 말하고, 후기 인상주의와 그 화가들을 소개하며, 음악에 맞춰 별과 달이 빛나는 인터랙티브 그림. 준비된 응원글을 눌러 그림 위에 띄우고, 모든 이야기를 들으면 탐정 미션 암호가 나타난다. 짙은 남색과 금빛의 밤하늘 전시 화면.">
+<meta name="claude:search" content="고흐풍 별밤 그림 속 소년, 달, 별, 소용돌이 하늘, 학교, 마을을 누르면 각자 한국어로 이야기하고 소년은 입을 움직이며 말하고, 후기 인상주의와 그 화가들을 소개하며, 음악에 맞춰 별과 달이 빛나는 인터랙티브 그림. 준비된 응원글을 눌러 그림 위에 띄우고, 모든 이야기를 들으면 비밀 암호가 나타난다. 짙은 남색과 금빛의 밤하늘 전시 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ header p{margin:6px 0 16px;opacity:.88}
 <header>
 <a class="home" href="index.html">← 전시 지도로</a>
 <h1>말하는 별밤</h1>
-<p>음악을 켜고 그림 속 반짝이는 점을 눌러 보세요. 모든 이야기를 들으면 탐정 암호가 나타나요.</p>
+<p>음악을 켜고 그림 속 반짝이는 점을 눌러 보세요. 모든 이야기를 들으면 비밀 암호가 나타나요.</p>
 </header>
 
 <style>
@@ -64,10 +64,10 @@ header p{margin:6px 0 16px;opacity:.88}
 </style>
 <div class="bar">
 <button id="play" class="main" aria-pressed="false">음악 켜기</button>
-<label>우리 노래 넣기<input type="file" id="file" accept="audio/*"></label>
+<label>음악 넣기<input type="file" id="file" accept="audio/*"></label>
 <button id="tour">차례대로 모두 듣기</button>
 <button id="stopAll">■ 멈추기</button>
-<span id="songName">지금은 임시 음악이에요. 학생 노래 파일을 넣으면 그 노래에 맞춰 움직여요.</span>
+<span id="songName">지금은 임시 음악이에요. 음악 파일을 넣으면 그 음악에 맞춰 움직여요.</span>
 </div>
 
 <style>
@@ -108,6 +108,17 @@ header p{margin:6px 0 16px;opacity:.88}
 .lq p{margin:0 0 8px}
 .lq .lqa{margin-top:8px;padding:10px 12px;border-radius:10px;background:#00000040}
 </style>
+<style>
+.kk{margin-top:14px;padding-top:12px;border-top:1px dashed #ffffff40}
+.kk h3{margin:0 0 4px;font:400 20px/1.2 "Black Han Sans",sans-serif}
+.kk .kkd{margin:0 0 10px;font-size:14px;opacity:.85}
+.kk .steps{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.kk .steps span{font-size:13px;padding:3px 10px;border-radius:12px;background:#ffffff14}
+.kk .steps span.on{background:var(--acc,var(--gold,var(--orange,var(--yel,#f2c46d))));color:#111}
+.kk .ks{margin-bottom:12px}
+.kk .ks p{margin:0 0 8px}
+.kk .ka{margin-top:8px;padding:10px 12px;border-radius:10px;background:#00000040}
+</style>
 <section class="lab" id="lab">
 <span class="tg">음악 실험실</span>
 <h2>별을 쌓아 화음 만들기</h2>
@@ -115,7 +126,7 @@ header p{margin:6px 0 16px;opacity:.88}
 <div class="row"><b>별 하나씩</b><button data-n="60">도</button><button data-n="63">미♭</button><button data-n="64">미</button><button data-n="67">솔</button></div>
 <div class="row"><button class="big" id="chM">밝은 별 (장3화음 도·미·솔)</button><button class="big" id="chm">쓸쓸한 별 (단3화음 도·미♭·솔)</button></div>
 <p class="out" id="chO"></p>
-<div class="lq"><p><b>감상 질문</b> 고흐의 「별이 빛나는 밤」은 어느 화음에 더 가까울까요?</p><div class="row"><button type="button" class="lqo">밝은 별</button><button type="button" class="lqo">쓸쓸한 별</button><button type="button" class="lqo">둘 다</button></div><p class="lqa" hidden>고흐는 소용돌이치는 밝은 노랑과 깊은 파랑을 함께 썼어요. 두 느낌이 다 들어 있죠? 내가 느낀 쪽이 정답이에요.</p></div></section>
+<div class="kk"><h3>꼬꼬무 질문</h3><p class="kkd">꼬리에 꼬리를 무는 질문이에요. 사실에서 시작해 개념을 거쳐, 정답 없는 논쟁까지 가 봐요.</p><div class="steps"><span data-s="0" class=on>1단계 사실</span><span data-s="1">2단계 개념</span><span data-s="2">3단계 논쟁</span></div><div class="ks" data-s="0"><p><b>1단계 사실</b> 고흐의 별밤에서 가장 눈에 띄는 두 색은 무엇일까요?</p><div class="row"><button type="button" class="ko">노랑과 파랑</button><button type="button" class="ko">빨강과 초록</button></div><p class="ka" hidden>밝은 노랑 별빛과 깊은 파랑 하늘이 함께 있어요. 음악에도 밝은 화음과 어두운 화음이 있어요.</p><button type="button" class="kn" hidden>꼬리 질문 →</button></div><div class="ks" data-s="1" hidden><p><b>2단계 개념</b> 그림의 노랑과 파랑처럼, 음악에서 밝음과 어둠을 가르는 것은 무엇일까요?</p><div class="row"><button type="button" class="ko">화음 가운데 음의 반음 차이</button><button type="button" class="ko">소리의 크기</button></div><p class="ka" hidden>도·미·솔(장3화음)의 "미"를 반음 내리면 도·미♭·솔(단3화음)이 돼요. 반음 하나가 노랑과 파랑만큼 느낌을 바꿔요.</p><button type="button" class="kn" hidden>꼬리 질문 →</button></div><div class="ks" data-s="2" hidden><p><b>3단계 논쟁</b> "노랑과 장화음은 기쁨, 파랑과 단화음은 슬픔"이라고 정해도 될까요?</p><div class="row"><button type="button" class="ko">그렇다, 누구나 그렇게 느낀다</button><button type="button" class="ko">아니다, 사람과 문화마다 다르다</button></div><p class="ka" hidden>단조로 된 신나는 춤곡도 많고, 파랑을 평온하게 느끼는 사람도 있어요. 고흐의 별밤처럼 밝음과 쓸쓸함이 함께 있을 수도 있고요.</p></div></div></section>
 
 <style>
 .art{margin-top:18px;background:var(--card);border-radius:10px;padding:16px}
@@ -164,7 +175,7 @@ header p{margin:6px 0 16px;opacity:.88}
 .code{font:400 clamp(28px,7vw,44px)/1.1 "Black Han Sans",sans-serif;color:var(--gold);letter-spacing:.1em}
 </style>
 <section class="mission">
-<h2>음악탐정단 단서</h2>
+<h2>비밀 암호</h2>
 <p id="mText">그림 속 여섯 친구의 이야기를 모두 들으면 이 스테이션의 암호가 나타나요.</p>
 <div class="dots" id="mDots"></div>
 <div class="code" id="mCode" hidden>별 빛 나 무</div>
@@ -239,6 +250,10 @@ LQA('.lq').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('.
 LQA('#lab .row button[data-n]').forEach(b=>b.addEventListener('click',()=>{pl(+b.dataset.n);LQ('#chO').textContent+=(LQ('#chO').textContent?' + ':'')+b.textContent}));
 const ch=(ns,txt)=>{labStop();LQ('#chO').textContent=txt;ns.forEach((n,i)=>labLater(()=>pl(n),i*350));labLater(()=>ns.forEach(n=>pl(n)),ns.length*350+200)};
 LQ('#chM').onclick=()=>ch([60,64,67],'도 + 미 + 솔 = 밝은 장3화음');LQ('#chm').onclick=()=>ch([60,63,67],'도 + 미♭ + 솔 = 쓸쓸한 단3화음');}
+
+LQA('.kk').forEach(k=>k.addEventListener('click',e=>{const o=e.target.closest('.ko'),n=e.target.closest('.kn');
+ if(o){const s=o.closest('.ks');s.querySelectorAll('.ko').forEach(x=>x.classList.toggle('on',x===o));s.querySelector('.ka').hidden=false;const nb=s.querySelector('.kn');if(nb)nb.hidden=false}
+ if(n){const s=n.closest('.ks'),i=+s.dataset.s+1,nx=k.querySelector(`.ks[data-s="${i}"]`);if(nx){nx.hidden=false;n.hidden=true;k.querySelectorAll('.steps span').forEach(x=>x.classList.toggle('on',+x.dataset.s===i));nx.scrollIntoView({behavior:'smooth',block:'nearest'})}}}));
 function play(){if(!ctx())return;stop();playing=true;
  if(userBuf){src=ac.createBufferSource();src.buffer=userBuf;src.connect(an);src.onended=()=>{if(src&&playing)stop()};src.start()}else startSynth();
  $('play').textContent='음악 끄기';$('play').setAttribute('aria-pressed','true')}
@@ -304,7 +319,7 @@ $('painters').innerHTML=P.map(p=>`<article${p.me?' class="me"':''}><h3>${p.n}</h
 $('artSay').addEventListener('click',()=>{tourOn=false;ctx();show({id:'boy',name:'후기 인상주의 이야기',pitch:1,t:'이 그림은 후기 인상주의, 고흐 스타일이에요. 감정을 색으로, 두꺼운 물감, 소용돌이 붓질. 같은 화가로는 고흐, 고갱, 세잔, 쇠라, 툴루즈로트레크가 있어요.',art:1})});
 
 /* 응원글 */
-const CHEERS=['노래 최고예요!','목소리가 별처럼 빛나요','가사가 마음에 와닿아요','우리 학교 최고!','다음 노래도 기대돼요','함께 불러 주고 싶어요','고생 많았어요, 멋져요','꿈을 응원해요'];
+const CHEERS=["별이 노래하는 것 같아요", "밤하늘이 떠올라요", "화음이 아름다워요", "마음이 몽글몽글해요", "꿈을 응원해요", "그림과 음악이 닮았어요", "더 듣고 싶어요", "멋진 전시예요"];
 $('chips').innerHTML=CHEERS.map((c,i)=>`<button type="button" data-i="${i}">${c}</button>`).join('');
 let sent=0;
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
